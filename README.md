@@ -1,4 +1,4 @@
-# EVO-START V1 for Home Assistant
+# EVO-START V3 for Home Assistant
 
 Home Assistant integration for vehicles with a **Fortin EVO-START V1** remote starter: the system that uses the EVO-START mobile app and the `shk.topm2m.net` cloud.
 
