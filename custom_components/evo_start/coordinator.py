@@ -5,9 +5,12 @@ import hashlib
 import json
 import logging
 import os
+import ssl
 from datetime import datetime, timedelta
+from pathlib import Path
 from typing import Any
 
+import certifi
 from aiohttp import ClientError, ClientTimeout
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -28,6 +31,10 @@ HEADERS = {
 }
 REQUEST_TIMEOUT = ClientTimeout(total=15)
 RET_OK = "000000"
+
+# shortcut: the server omits its intermediate, so YE1 and YE2 are bundled; replace when Let's Encrypt rotates them (expire 2028-09-02).
+SSL_CONTEXT = ssl.create_default_context(cafile=certifi.where())
+SSL_CONTEXT.load_verify_locations(Path(__file__).with_name("lets_encrypt_intermediates.pem"))
 
 CODE_LOGIN = "100010"
 CODE_VEHICLES = "20101010"
@@ -109,7 +116,7 @@ class EvoStartCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         url = API_URL.format(seq=int(datetime.now().timestamp() * 1000))
         try:
             async with self._session.post(
-                url, headers=HEADERS, data=json.dumps(payload), timeout=REQUEST_TIMEOUT
+                url, headers=HEADERS, data=json.dumps(payload), timeout=REQUEST_TIMEOUT, ssl=SSL_CONTEXT
             ) as response:
                 if response.status != 200:
                     raise UpdateFailed(f"HTTP error {response.status}")
